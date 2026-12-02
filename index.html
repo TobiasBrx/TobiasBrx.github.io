@@ -24,6 +24,13 @@
       try { saved = localStorage.getItem('theme') || 'dark'; } catch (e) {}
       document.documentElement.setAttribute('data-theme', saved);
       document.documentElement.classList.add('js');
+      // the 3D flight (world.js) runs where WebGL 2 exists, motion is welcome and the visitor has not chosen the classic view
+      var classic = false, gl2 = false;
+      try { classic = localStorage.getItem('view') === 'classic'; } catch (e) {}
+      try { gl2 = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (gl2 && !reduce) document.documentElement.setAttribute('data-world-capable', '');
+      if (gl2 && !reduce && !classic) document.documentElement.classList.add('world');
     })();
   </script>
 
@@ -1132,6 +1139,43 @@
         drop-shadow(0 6px 12px var(--shadow));
     }
 
+    /* ===== 3D WORLD (world.js) =====
+       Every section stands on its own planet. Between sections the page scrolls through empty .flight
+       spacers while the camera flies; a section fades in once the camera has landed. */
+    #world { display: none; }
+    .flight { display: none; }
+    :root[data-theme="dark"]  { --glass: rgba(6, 10, 22, 0.5);    --glass-border: rgba(148, 180, 255, 0.14); }
+    :root[data-theme="light"] { --glass: rgba(248, 250, 252, 0.84); --glass-border: rgba(37, 99, 235, 0.16); }
+    html.world body { background-color: #02040b; }
+    html.world #world {
+      display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1;
+      opacity: 0; transition: opacity 1.4s ease;
+    }
+    html.world.world-ready #world { opacity: 1; }
+    html.world .aurora, html.world #space-canvas, html.world #hero-canvas, html.world .hero::after { display: none; }
+    html.world .flight { display: block; height: 220vh; pointer-events: none; }
+    html.world .section-alt { background: transparent; border-color: transparent; }
+    html.world main > section > .container,
+    html.world .partners-section,
+    html.world footer {
+      background: var(--glass);
+      backdrop-filter: blur(16px) saturate(1.25);
+      -webkit-backdrop-filter: blur(16px) saturate(1.25);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+    }
+    html.world main > section > .container { margin: 10vh auto; }
+    html.world .partners-section { max-width: 920px; margin: 0 auto 4vh; overflow: hidden; }
+    html.world footer { max-width: 920px; margin: 0 auto 8vh; }
+    @media (max-width: 960px) {
+      html.world main > section > .container { margin: 8vh 12px; }
+      html.world .partners-section, html.world footer { margin-left: 12px; margin-right: 12px; }
+    }
+    html.world [data-world-fade] { will-change: opacity, transform; }
+    .view-toggle { display: none; }
+    html[data-world-capable] .view-toggle { display: inline-block; }
+
     /* ===== REDUCED MOTION ===== */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1146,6 +1190,7 @@
 
   <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
   <canvas id="space-canvas" aria-hidden="true"></canvas>
+  <canvas id="world" aria-hidden="true"></canvas>
 
   <!-- ===== NAVBAR ===== -->
   <nav class="navbar">
@@ -1157,6 +1202,9 @@
       <li class="nav-link-item"><a href="#book">Book</a></li>
       <li class="nav-link-item"><a href="#cv">CV</a></li>
       <li class="nav-link-item"><a href="#daretoact">Dare To Act</a></li>
+      <li>
+        <button class="theme-toggle view-toggle" id="view-toggle" type="button"></button>
+      </li>
       <li>
         <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark theme">
           <i class="fas fa-sun icon-sun"></i>
@@ -1905,7 +1953,7 @@
       // Hero constellation: drifting nodes that connect and lean towards the cursor
       var canvas = document.getElementById('hero-canvas');
       var hero = document.querySelector('.hero');
-      if (!canvas || !canvas.getContext) return;
+      if (!canvas || !canvas.getContext || document.documentElement.classList.contains('world')) return;
       var ctx = canvas.getContext('2d');
       var w = 0, h = 0, nodes = [], rgb = '96, 165, 250';
       var mouse = { x: -9999, y: -9999 };
@@ -2011,7 +2059,9 @@
 
     // Starfield: a slow, continuous flight through space behind the whole page. Scrolling down speeds
     // the flight up (stars stretch into streaks), scrolling up flies backwards; the field turns slowly.
-    (function () {
+    window.__startSpace2D = function () {
+      if (window.__space2DStarted) return;
+      window.__space2DStarted = true;
       var canvas = document.getElementById('space-canvas');
       if (!canvas || !canvas.getContext) return;
       var root = document.documentElement;
@@ -2647,7 +2697,42 @@
       recolor();
       resize();
       if (!reduceMotion) rafId = requestAnimationFrame(frame);
+    };
+    if (!document.documentElement.classList.contains('world')) window.__startSpace2D();
+
+    // 3D or classic view
+    (function () {
+      var root = document.documentElement, btn = document.getElementById('view-toggle');
+      function label() { btn.textContent = root.classList.contains('world') ? 'Classic view' : '3D view'; }
+      label();
+      btn.addEventListener('click', function () {
+        try { localStorage.setItem('view', root.classList.contains('world') ? 'classic' : '3d'); } catch (e) {}
+        location.reload();
+      });
+      // if the 3D world cannot start, the page falls back to the classic view in place
+      window.__leaveWorld = function () {
+        root.classList.remove('world', 'world-ready');
+        document.querySelectorAll('[data-world-fade]').forEach(function (el) {
+          el.style.opacity = ''; el.style.transform = ''; el.style.visibility = '';
+        });
+        document.querySelectorAll('.flight').forEach(function (el) { el.remove(); });
+        label();
+        window.__startSpace2D();
+      };
     })();
+  </script>
+
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <script type="module">
+    if (document.documentElement.classList.contains('world')) {
+      import('./world.js').catch(function (err) {
+        console.warn('3D world unavailable, showing the classic view:', err);
+        window.__leaveWorld();
+      });
+    }
   </script>
 
 </body>
