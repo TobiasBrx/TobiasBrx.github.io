@@ -24,9 +24,10 @@
       try { saved = localStorage.getItem('theme') || 'dark'; } catch (e) {}
       document.documentElement.setAttribute('data-theme', saved);
       document.documentElement.classList.add('js');
-      // the 3D flight (world.js) runs where WebGL 2 exists, motion is welcome and the visitor has not chosen the classic view
-      var classic = false, gl2 = false;
-      try { classic = localStorage.getItem('view') === 'classic'; } catch (e) {}
+      // the 3D flight (world.js) runs where WebGL 2 exists, motion is welcome and the visitor has chosen the 3D view (classic is the default)
+      var gl2 = false;
+      var classic = true;
+      try { classic = localStorage.getItem('view') !== '3d'; } catch (e) {}
       try { gl2 = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (gl2 && !reduce) document.documentElement.setAttribute('data-world-capable', '');
@@ -1262,6 +1263,20 @@
           <li class="news-item hot reveal">
             <span class="news-date">Dec 2026</span>
             <div class="news-body">
+              <strong>U-Space</strong> and <strong>The Poisoned Conversation</strong> were both accepted at
+              <strong>ICLR 2027</strong>. That makes seven first or shared-first author papers accepted at
+              top-tier venues in 2026.
+              <div class="news-links">
+                <a class="chip project" href="https://s2lab.org/U-Space/" target="_blank"><i class="fas fa-globe"></i> U-Space</a>
+                <a class="chip" href="https://arxiv.org/abs/2610.09087" target="_blank"><i class="fas fa-file-lines"></i> arXiv</a>
+                <a class="chip project" href="https://jonasgrebe.github.io/research/projects/plw/" target="_blank"><i class="fas fa-globe"></i> The Poisoned Conversation</a>
+                <a class="chip" href="https://arxiv.org/abs/2610.05453" target="_blank"><i class="fas fa-file-lines"></i> arXiv</a>
+              </div>
+            </div>
+          </li>
+          <li class="news-item hot reveal">
+            <span class="news-date">Dec 2026</span>
+            <div class="news-body">
               <strong>Fighting Fire with Fire</strong> was accepted at <strong>AAAI 2027</strong> in Montreal.
               <div class="news-links">
                 <a class="chip project" href="https://jonasgrebe.github.io/research/projects/fighting-fire-with-fire/" target="_blank"><i class="fas fa-globe"></i> Project</a>
@@ -1464,7 +1479,7 @@
 
         <div class="featured-publications">
           <div class="featured-publication spot reveal">
-            <p class="pubs-sublabel">Latest Acceptance</p>
+            <p class="pubs-sublabel">AAAI 2027</p>
             <div class="pub-title"><a href="https://arxiv.org/abs/2608.01112" target="_blank">Fighting Fire with Fire: On the Feasibility of Protecting Exercises Against AI Cheating</a></div>
             <div class="pub-authors">Braun*, Grebe* &amp; Rethfeld* et al. 2026</div>
             <div class="pub-meta">
@@ -1521,28 +1536,6 @@
             </div>
           </div>
           <div class="pub-item reveal" data-kind="preprint">
-            <div class="pub-title"><a href="https://arxiv.org/abs/2610.09087" target="_blank">U-Space: Uncovering When and Why Uncertainty Arises in Language Models</a></div>
-            <div class="pub-authors">Braun* &amp; Loose* et al. 2026</div>
-            <div class="pub-meta">
-              <span class="badge badge-gray">Preprint</span>
-              <span class="sep"></span>
-              <a class="chip project" href="https://s2lab.org/U-Space/" target="_blank"><i class="fas fa-globe"></i> Project</a>
-              <a class="chip" href="https://github.com/s2labres/U-Space" target="_blank"><i class="fab fa-github"></i> Code</a>
-              <a class="chip" href="https://www.lesswrong.com/posts/hcpiLD8XjK7cqG6Lr/uncertainty-in-the-verbalizable-workspace-1" target="_blank"><i class="fas fa-pen-nib"></i> LessWrong</a>
-              <a class="chip" href="https://www.youtube.com/playlist?list=PLFUnLzP2m9lQ" target="_blank"><i class="fab fa-youtube"></i> Videos</a>
-            </div>
-          </div>
-          <div class="pub-item reveal" data-kind="preprint">
-            <div class="pub-title"><a href="https://arxiv.org/abs/2610.05453" target="_blank">The Poisoned Conversation: Privacy-Leaking Watermarks in Unified Multimodal Models</a></div>
-            <div class="pub-authors">Braun* &amp; Grebe* et al. 2026</div>
-            <div class="pub-meta">
-              <span class="badge badge-gray">Preprint</span>
-              <span class="sep"></span>
-              <a class="chip project" href="https://jonasgrebe.github.io/research/projects/plw/" target="_blank"><i class="fas fa-globe"></i> Project</a>
-              <a class="chip" href="https://github.com/multimodal-ai-lab/PLW" target="_blank"><i class="fab fa-github"></i> Code</a>
-            </div>
-          </div>
-          <div class="pub-item reveal" data-kind="preprint">
             <div class="pub-title"><a href="https://arxiv.org/abs/2607.27292" target="_blank">VETO: Towards Protecting Images From Frontier AI Editing</a></div>
             <div class="pub-authors">Grebe*, Shakibania* &amp; Braun et al. 2026</div>
             <div class="pub-meta">
@@ -1551,6 +1544,28 @@
               <a class="chip project" href="https://jonasgrebe.github.io/research/projects/veto/" target="_blank"><i class="fas fa-globe"></i> Project</a>
               <a class="chip" href="https://huggingface.co/spaces/Hossshakiba/VETO" target="_blank"><i class="fas fa-play"></i> Demo</a>
               <a class="chip" href="https://huggingface.co/datasets/MAI-Lab/VetoBench" target="_blank"><i class="fas fa-database"></i> VetoBench</a>
+            </div>
+          </div>
+          <div class="pub-item reveal" data-kind="accepted">
+            <div class="pub-title"><a href="https://arxiv.org/abs/2610.09087" target="_blank">U-Space: Uncovering When and Why Uncertainty Arises in Language Models</a></div>
+            <div class="pub-authors">Braun* &amp; Loose* et al. 2026</div>
+            <div class="pub-meta">
+              <span class="badge badge-blue">ICLR 2027</span>
+              <span class="sep"></span>
+              <a class="chip project" href="https://s2lab.org/U-Space/" target="_blank"><i class="fas fa-globe"></i> Project</a>
+              <a class="chip" href="https://github.com/s2labres/U-Space" target="_blank"><i class="fab fa-github"></i> Code</a>
+              <a class="chip" href="https://www.lesswrong.com/posts/hcpiLD8XjK7cqG6Lr/uncertainty-in-the-verbalizable-workspace-1" target="_blank"><i class="fas fa-pen-nib"></i> LessWrong</a>
+              <a class="chip" href="https://www.youtube.com/playlist?list=PLFUnLzP2m9lQ" target="_blank"><i class="fab fa-youtube"></i> Videos</a>
+            </div>
+          </div>
+          <div class="pub-item reveal" data-kind="accepted">
+            <div class="pub-title"><a href="https://arxiv.org/abs/2610.05453" target="_blank">The Poisoned Conversation: Privacy-Leaking Watermarks in Unified Multimodal Models</a></div>
+            <div class="pub-authors">Braun* &amp; Grebe* et al. 2026</div>
+            <div class="pub-meta">
+              <span class="badge badge-blue">ICLR 2027</span>
+              <span class="sep"></span>
+              <a class="chip project" href="https://jonasgrebe.github.io/research/projects/plw/" target="_blank"><i class="fas fa-globe"></i> Project</a>
+              <a class="chip" href="https://github.com/multimodal-ai-lab/PLW" target="_blank"><i class="fab fa-github"></i> Code</a>
             </div>
           </div>
           <div class="pub-item reveal" data-kind="accepted">
